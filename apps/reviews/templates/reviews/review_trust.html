@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Trust Analysis - {{ product.brand }} {{ product.canonical_name }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        h1 { color: #333; }
+        .back-link { margin-bottom: 15px; display: inline-block; color: #1976d2; text-decoration: none; }
+        .listing-box {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .summary-box {
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .summary-good { background: #e8f5e9; border-left: 4px solid #2e7d32; color: #1b5e20; }
+        .summary-warn { background: #fff3e0; border-left: 4px solid #ef6c00; color: #e65100; }
+        .summary-bad { background: #ffebee; border-left: 4px solid #c62828; color: #b71c1c; }
+        .summary-none { background: #f5f5f5; border-left: 4px solid #999; color: #666; }
+        .review-item {
+            border-left: 3px solid #ccc;
+            padding: 8px 12px;
+            margin: 8px 0;
+            background: #fafafa;
+            font-size: 13px;
+        }
+        .review-fake { border-left-color: #c62828; background: #fff5f5; }
+        .review-genuine { border-left-color: #2e7d32; background: #f5fff5; }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .badge-fake { background: #c62828; color: white; }
+        .badge-genuine { background: #2e7d32; color: white; }
+        .meta { color: #666; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <a href="/search/" class="back-link">← Back to Search</a>
+    <h1>🔍 Review Trust Analysis: {{ product.brand }} {{ product.canonical_name }}</h1>
+    <p><strong>Model:</strong> {{ product.model_number }} | <strong>Category:</strong> {{ product.category.name }}</p>
+
+    <div style="background:#e3f2fd; padding:10px 15px; border-radius:5px; margin-bottom:20px; font-size:13px;">
+        ℹ️ <strong>Note:</strong> These results are ML-based predictions/indicators, not definitive proof.
+        Flagged reviews may require human review.
+    </div>
+
+    {% for data in listings_data %}
+        <div class="listing-box">
+            <h3>{{ data.store_name }} — {{ data.title }}</h3>
+
+            {% if data.analysis.has_reviews %}
+                {% if data.analysis.average_trust_score >= 0.7 %}
+                    <div class="summary-box summary-good">
+                        ✅ <strong>Trust Score: {{ data.analysis.average_trust_score|floatformat:2 }}</strong>
+                        — Most reviews appear genuine ({{ data.analysis.total_reviews }} reviews analyzed)
+                    </div>
+                {% elif data.analysis.average_trust_score >= 0.5 %}
+                    <div class="summary-box summary-warn">
+                        ⚠️ <strong>Trust Score: {{ data.analysis.average_trust_score|floatformat:2 }}</strong>
+                        — Some suspicious patterns detected ({{ data.analysis.flagged_count }} of {{ data.analysis.total_reviews }} flagged)
+                    </div>
+                {% else %}
+                    <div class="summary-box summary-bad">
+                        🚨 <strong>Trust Score: {{ data.analysis.average_trust_score|floatformat:2 }}</strong>
+                        — High suspicion: {{ data.analysis.flagged_count }} of {{ data.analysis.total_reviews }} reviews flagged
+                    </div>
+                {% endif %}
+
+                {% for review in data.analysis.results %}
+                    <div class="review-item {% if review.is_fake %}review-fake{% else %}review-genuine{% endif %}">
+                        <strong>Rating: {{ review.rating }}/5</strong>
+                        <span class="badge {% if review.is_fake %}badge-fake{% else %}badge-genuine{% endif %}">
+                            {% if review.is_fake %}FLAGGED{% else %}OK{% endif %}
+                        </span>
+                        <span class="meta">Fake probability: {{ review.fake_probability|floatformat:2 }}</span>
+                        <div style="margin-top:4px;">{{ review.text }}</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="summary-box summary-none">
+                    ℹ️ No reviews available for this listing.
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+</body>
+</html>

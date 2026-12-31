@@ -70,6 +70,9 @@
                 <div style="margin-top: 8px;">
                     <a href="{% url 'pricing:price_history' item.product.id %}" style="color: #1976d2; font-size: 14px;">📈 View Price History</a>
                 </div>
+                <div style="margin-top: 8px;">
+                    <a href="{% url 'reviews:review_trust' item.product.id %}" style="color: #1976d2; font-size: 14px;">🔍 View Review Trust Analysis</a>
+                </div>
             </div>
         {% endfor %}
     {% else %}
