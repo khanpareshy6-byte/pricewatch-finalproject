@@ -67,6 +67,9 @@
                         <span class="store-badge">{{ listing.store.name }}: Rs. {{ listing.current_price|floatformat:0 }}</span>
                     {% endfor %}
                 </div>
+                <div style="margin-top: 8px;">
+                    <a href="{% url 'pricing:price_history' item.product.id %}" style="color: #1976d2; font-size: 14px;">📈 View Price History</a>
+                </div>
             </div>
         {% endfor %}
     {% else %}
